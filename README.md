@@ -17,6 +17,11 @@ A home for the **Thé Sip & Soul** project: a warm, mindful tea-and-hospitality 
 - [Reporting](docs/REPORTING.md) — suggested report title and naming convention.
 - [Contributing](CONTRIBUTING.md) — how to propose changes.
 
+## Project folders
+
+- [Website](website/README.md) — website planning, content, and assets for the cloud kitchen café.
+- [CRM](crm/README.md) — CRM project materials and data-handling guidance.
+
 ## Status
 
 **Early concept / documentation stage.** No application stack, menu, or launch plan has been selected yet.
