@@ -1,0 +1,59 @@
+-- thé Sip & Soul : starting data (current menu, add ons, business settings). Safe to re-run.
+update settings set
+  business_name = 'thé Sip & Soul', tagline = 'Nourish What Matters',
+  phone = '+91 799530978',          -- TODO: this number has 9 digits; correct it in CRM > Settings
+  whatsapp = '91799530978',         -- TODO: country code 91 + 10 digit mobile
+  email = 'hello@thesipandsoul.com',
+  address_line = 'Seethamadhara, Visakhapatnam', city = 'Visakhapatnam', state = 'Andhra Pradesh',
+  website_url = 'https://www.thesipandsoul.com',   -- TODO: your live website address
+  open_time = '10:00', close_time = '21:00',
+  delivery_fee = 0,                 -- TODO: set your delivery charge in CRM > Settings
+  min_order_amount = 0,
+  payment_instructions = 'Pay to our UPI ID, then place your order. We verify every payment before preparing.'
+where id = 1;
+insert into product_categories(name, slug, description, image_url, is_drink, sort_order) values ('Boba teas', 'boba', 'Chewy tapioca pearls in milk teas with an Indian heart.', 'assets/filter-coffee-boba.jpg', true, 10) on conflict (slug) do nothing;
+insert into product_categories(name, slug, description, image_url, is_drink, sort_order) values ('Matcha bar', 'matcha', 'Ceremonial grade matcha from Japan, whisked to order.', 'assets/matcha-whisk.jpg', true, 20) on conflict (slug) do nothing;
+insert into product_categories(name, slug, description, image_url, is_drink, sort_order) values ('Iced teas', 'iced', 'Bright, chilled brews with kokum, jamun and tulsi.', 'assets/hero-matcha-boba.jpg', true, 30) on conflict (slug) do nothing;
+insert into product_categories(name, slug, description, image_url, is_drink, sort_order) values ('Infused cooling waters', 'waters', 'Fruit, herbs and spice steeped in cold water. Light and clean.', 'assets/infused-waters.jpg', true, 40) on conflict (slug) do nothing;
+insert into product_categories(name, slug, description, image_url, is_drink, sort_order) values ('Toasts, sandwiches & bites', 'bites', 'Vegetarian plates that travel well with your drink.', 'assets/toast-sandwich.jpg', false, 50) on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Filter Coffee Boba Tea', 'filter-coffee-boba-tea', 'Traditional brew, tapioca pearls, sweet milk', 219, 'VEG', 10 from product_categories where slug = 'boba' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Biscoff Boba Tea', 'biscoff-boba-tea', 'Cookie butter, spiced cream, chewy boba', 269, 'VEG', 20 from product_categories where slug = 'boba' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Thai Milk Boba Tea', 'thai-milk-boba-tea', 'Spiced Ceylon tea, condensed milk, pearls', 239, 'VEG', 30 from product_categories where slug = 'boba' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Ube Boba Tea', 'ube-boba-tea', 'Purple yam, coconut milk, boba pearls', 249, 'VEG', 40 from product_categories where slug = 'boba' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Butterfly Pea Boba Tea', 'butterfly-pea-boba-tea', 'Floral blue infusion, vanilla cream, pearls', 229, 'VEG', 50 from product_categories where slug = 'boba' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Espresso Matcha Latte', 'espresso-matcha-latte', 'Layered matcha with fresh espresso shot', 249, 'VEG', 10 from product_categories where slug = 'matcha' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Strawberry Matcha Latte', 'strawberry-matcha-latte', 'Fresh strawberry purée, ceremonial matcha', 259, 'VEG', 20 from product_categories where slug = 'matcha' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Mango Matcha Latte', 'mango-matcha-latte', 'Sweet mango coulis, whisked matcha, milk', 249, 'VEG', 30 from product_categories where slug = 'matcha' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Brown Sugar Matcha Latte', 'brown-sugar-matcha-latte', 'Caramelized brown sugar syrup, matcha', 239, 'VEG', 40 from product_categories where slug = 'matcha' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Rose Pistachio Matcha', 'rose-pistachio-matcha', 'Infused rose water, crushed pistachio dust', 269, 'VEG', 50 from product_categories where slug = 'matcha' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Coconut Matcha', 'coconut-matcha', 'Refreshing coconut water, ceremonial matcha', 249, 'VEG', 60 from product_categories where slug = 'matcha' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Ube Matcha Latte', 'ube-matcha-latte', 'Creamy purple yam layer, whisked matcha', 269, 'VEG', 70 from product_categories where slug = 'matcha' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Hojicha Creamy Latte', 'hojicha-creamy-latte', 'Roasted Japanese green tea, velvety milk', 249, 'VEG', 80 from product_categories where slug = 'matcha' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Kokum Mint Cooler Tea', 'kokum-mint-cooler-tea', 'Tangy kokum, fresh mint, black tea', 159, 'VEG', 10 from product_categories where slug = 'iced' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Jamun Ginger Iced Tea', 'jamun-ginger-iced-tea', 'Wild jamun pulp, pressed ginger, iced tea', 169, 'VEG', 20 from product_categories where slug = 'iced' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Hibiscus Ginger Ale Tea', 'hibiscus-ginger-ale-tea', 'Tart hibiscus, spicy ginger ale, lemon', 179, 'VEG', 30 from product_categories where slug = 'iced' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Peach Rooibos Tea', 'peach-rooibos-tea', 'Sweet peach nectar, herbal red rooibos', 179, 'VEG', 40 from product_categories where slug = 'iced' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Tulsi Mint Green Tea', 'tulsi-mint-green-tea', 'Holy basil, cooling spearmint, green tea', 149, 'VEG', 50 from product_categories where slug = 'iced' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Butterfly Pea Citrus Tea', 'butterfly-pea-citrus-tea', 'Blue butterfly pea flower, fresh citrus twist', 169, 'VEG', 60 from product_categories where slug = 'iced' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Cucumber Lemon Mint & Green Apple', 'cucumber-lemon-mint-and-green-apple', 'Crisp, botanical & revitalizing', 129, 'VEG', 10 from product_categories where slug = 'waters' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Strawberry Basil', 'strawberry-basil', 'Muddled berries, fresh sweet basil', 139, 'VEG', 20 from product_categories where slug = 'waters' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Ruby Citrus', 'ruby-citrus', 'Blood orange, grapefruit, fresh mint', 139, 'VEG', 30 from product_categories where slug = 'waters' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Crimson Spices', 'crimson-spices', 'Hibiscus, cinnamon, star anise infusion', 139, 'VEG', 40 from product_categories where slug = 'waters' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Avocado Toast', 'avocado-toast', 'Sourdough, smashed avocado, chili flakes, seeds', 279, 'VEG', 10 from product_categories where slug = 'bites' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Pesto Cheese Toast', 'pesto-cheese-toast', 'House basil pesto, melted mozzarella, toasted seeds', 219, 'VEG', 20 from product_categories where slug = 'bites' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Caramelized Banana & Choc French Toast', 'caramelized-banana-and-choc-french-toast', 'Brioche, chocolate drizzle, bananas', 239, 'VEG', 30 from product_categories where slug = 'bites' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Creamy Pesto Paneer Sandwich', 'creamy-pesto-paneer-sandwich', 'Grilled cottage cheese, herb pesto, focaccia', 249, 'VEG', 40 from product_categories where slug = 'bites' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Rainbow Veggies Sandwich', 'rainbow-veggies-sandwich', 'Crunchy garden vegetables, hummus spread', 199, 'VEG', 50 from product_categories where slug = 'bites' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Crispy Zucchini & Broccoli Cheese Bites', 'crispy-zucchini-and-broccoli-cheese-bites', 'Golden baked bites, herb dip', 219, 'VEG', 60 from product_categories where slug = 'bites' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'Oats Paneer Cutlet', 'oats-paneer-cutlet', 'Spiced oats and paneer patties, mint chutney', 199, 'VEG', 70 from product_categories where slug = 'bites' on conflict (slug) do nothing;
+insert into products(category_id, name, slug, description, price, diet, sort_order) select id, 'House Yoghurt Dips', 'house-yoghurt-dips', 'Whipped garlic and herb yoghurt, toasted crackers', 69, 'VEG', 80 from product_categories where slug = 'bites' on conflict (slug) do nothing;
+insert into addons(name, price, sort_order) select 'Salted Cream Cheese Foam', 50, 10 where not exists (select 1 from addons where name = 'Salted Cream Cheese Foam');
+insert into addons(name, price, sort_order) select 'Extra Tapioca / Popping Boba', 45, 20 where not exists (select 1 from addons where name = 'Extra Tapioca / Popping Boba');
+insert into addons(name, price, sort_order) select 'Oat or Almond Milk', 50, 30 where not exists (select 1 from addons where name = 'Oat or Almond Milk');
+insert into addons(name, price, sort_order) select 'Extra Espresso Shot', 50, 40 where not exists (select 1 from addons where name = 'Extra Espresso Shot');
+
+-- Give the CRM login staff access. Create the user first in Supabase > Authentication > Users
+-- (email chiper072@gmail.com), then run this statement (again) in the SQL editor.
+insert into staff_profiles(user_id, email, full_name)
+select id, email, 'Owner' from auth.users where lower(email) = 'chiper072@gmail.com'
+on conflict (user_id) do nothing;

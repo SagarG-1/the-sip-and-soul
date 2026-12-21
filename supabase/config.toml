@@ -1,0 +1,7 @@
+# Edge Function settings. Each function checks access itself.
+[functions.place-order]
+verify_jwt = false
+[functions.order-invoice]
+verify_jwt = false
+[functions.notify]
+verify_jwt = false
