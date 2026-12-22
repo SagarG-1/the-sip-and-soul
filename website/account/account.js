@@ -106,11 +106,11 @@ async function submitAuth(e) {
   } finally { btn.disabled = false; }
 }
 
-async function callFunction(name, body) {
+async function callFunction(name, body, method = "POST") {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error("Please sign in again.");
   const response = await fetch(`${CFG.supabaseUrl}/functions/v1/${name}`, {
-    method: "POST", headers: { apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${session.access_token}`, "Content-Type":"application/json" }, body: JSON.stringify(body || {})
+    method, headers: { apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${session.access_token}`, "Content-Type":"application/json" }, ...(method === "GET" ? {} : {body: JSON.stringify(body || {})})
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || "Request failed. Please try again.");
@@ -123,7 +123,7 @@ async function loadDashboard() {
   if (!session) return showAuth("login");
   root.innerHTML = `<section class="panel"><p class="eyebrow">My account</p><h1>Loading your orders and loyalty card…</h1></section>`;
   let data;
-  try { data = await callFunction("customer-dashboard", null); }
+  try { data = await callFunction("customer-dashboard", null,"GET"); }
   catch (err) {
     if ((err.message || "").toLowerCase().includes("profile not found")) {
       showAuth("signup", "Your email is verified. Complete customer profile setup using the account registration form, or contact Sip & Soul if you already have guest orders.");
