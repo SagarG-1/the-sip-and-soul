@@ -41,49 +41,65 @@ document.addEventListener("visibilitychange", () => {
 function showAuth(mode="login", notice="") {
   if (realtimeChannel) { supabase.removeChannel(realtimeChannel); realtimeChannel = null; }
   clearTimeout(idleTimer);
-  const isSignup = mode === "signup", isForgot = mode === "forgot", isReset = mode === "reset";
+  const isSignup = mode === "signup", isClaim = mode === "claim", isForgot = mode === "forgot", isReset = mode === "reset";
   root.innerHTML = `
     <div class="auth-grid">
       <section class="auth-card">
         <p class="eyebrow">Sip & Soul · Customer account</p>
-        <h1>${isSignup ? "Create your account" : isForgot ? "Reset your password" : isReset ? "Choose a new password" : "Welcome back"}</h1>
-        <p class="muted">${isSignup ? "Create an account to keep your orders, tracking and rewards together." : isForgot ? "We'll email you a secure password-reset link." : isReset ? "Choose a strong password for your account." : "Sign in to see your order history and loyalty card."}</p>
-        <form id="auth-form" novalidate>
-          ${isSignup ? `<div class="field"><label>Full name</label><input name="name" autocomplete="name" minlength="2" required></div>
+        <h1>${isSignup ? "Create your account" : isClaim ? "Complete your account" : isForgot ? "Reset your password" : isReset ? "Choose a new password" : "Welcome back"}</h1>
+        <p class="muted">${isSignup ? "Create an account to keep your orders, tracking and rewards together." : isClaim ? "Your email is verified. Add your customer details to finish setting up your account." : isForgot ? "We'll email you a secure password-reset link." : isReset ? "Choose a strong password for your account." : "Sign in to see your order history and loyalty card."}</p>
+        <form id="auth-form" data-mode="${mode}" novalidate>
+          ${isSignup || isClaim ? `<div class="field"><label>Full name</label><input name="name" autocomplete="name" minlength="2" required></div>
             <div class="field"><label>Username</label><input name="username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.-]{3,30}" required><small>3–30 letters, numbers, dots, underscores or hyphens.</small></div>
             <div class="field"><label>Phone number</label><input name="phone" inputmode="numeric" autocomplete="tel" placeholder="10-digit Indian mobile" required></div>` : ""}
-          ${!isReset ? `<div class="field"><label>Email address</label><input name="email" type="email" autocomplete="email" required></div>` : ""}
-          ${!isForgot ? `<div class="field"><label>${isReset ? "New password" : "Password"}</label><input name="password" type="password" minlength="8" autocomplete="${isReset?"new-password":isSignup?"new-password":"current-password"}" required></div>` : ""}
+          ${!isReset && !isClaim ? `<div class="field"><label>Email address</label><input name="email" type="email" autocomplete="email" required></div>` : ""}
+          ${!isForgot && !isClaim ? `<div class="field"><label>${isReset ? "New password" : "Password"}</label><input name="password" type="password" minlength="8" autocomplete="${isReset?"new-password":isSignup?"new-password":"current-password"}" required></div>` : ""}
           <p class="message" data-message>${esc(notice)}</p>
-          <div class="actions"><button class="primary" type="submit">${isSignup?"Create account":isForgot?"Send reset link":isReset?"Update password":"Sign in"}</button>
-            ${!isReset ? `<button class="link-btn" type="button" data-mode="${isSignup?"login":isForgot?"login":"signup"}">${isSignup?"Already have an account? Sign in":isForgot?"Back to sign in":"Create account"}</button>` : ""}</div>
+          <div class="actions"><button class="primary" type="submit">${isSignup?"Create account":isClaim?"Finish account setup":isForgot?"Send reset link":isReset?"Update password":"Sign in"}</button>
+            ${!isReset && !isClaim ? `<button class="link-btn" type="button" data-mode="${isSignup?"login":isForgot?"login":"signup"}">${isSignup?"Already have an account? Sign in":isForgot?"Back to sign in":"Create account"}</button>` : ""}
+            ${isClaim ? `<button class="link-btn" type="button" data-signout>Sign out</button>` : ""}</div>
         </form>
         ${mode === "login" ? `<button class="link-btn" type="button" data-mode="forgot">Forgot password?</button>` : ""}
       </section>
       <aside class="benefit"><div><p class="eyebrow" style="color:#F7B05A">Your Sip & Soul account</p><h2>Every order. Every stamp. All in one place.</h2><p>Follow your order from confirmation to delivery, check your stamp balance and revisit previous orders.</p></div><div><div class="big">7</div><p>Stamps to your complimentary beverage reward. Your current welcome and delivered-order stamp rules remain unchanged.</p></div></aside>
     </div>`;
   root.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => showAuth(b.dataset.mode)));
+  root.querySelector("[data-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); showAuth("login"); });
   root.querySelector("#auth-form").addEventListener("submit", submitAuth);
 }
 
 async function submitAuth(e) {
   e.preventDefault();
   const form = e.currentTarget, data = new FormData(form), btn = form.querySelector("button[type=submit]");
-  const mode = form.querySelector("[name=username]") ? "signup" : form.querySelector("[name=password]") && root.textContent.includes("Choose a new password") ? "reset" : root.textContent.includes("Reset your password") ? "forgot" : "login";
+  const mode = form.dataset.mode;
   btn.disabled = true;
   try {
     if (mode === "signup") {
       const email = String(data.get("email")).trim().toLowerCase();
       const { data: sign, error } = await supabase.auth.signUp({
         email, password: String(data.get("password")),
-        options: { emailRedirectTo: location.origin + location.pathname }
+        options: {
+          emailRedirectTo: location.origin + location.pathname,
+          data: {
+            customer_profile: {
+              name: String(data.get("name") || "").trim(),
+              username: String(data.get("username") || "").trim(),
+              phone: String(data.get("phone") || "").trim()
+            }
+          }
+        }
       });
       if (error) throw error;
       if (!sign.session) {
-        showAuth("login", "Account created. Verify your email using the link we sent, then sign in to finish your customer profile.");
+        showAuth("login", "Account created. Verify your email using the link we sent. Your customer details will be applied when you sign in.");
         return;
       }
-      const result = await callFunction("claim-customer-account", {
+      await callFunction("claim-customer-account", {
+        name: data.get("name"), username: data.get("username"), phone: data.get("phone")
+      });
+      await loadDashboard();
+    } else if (mode === "claim") {
+      await callFunction("claim-customer-account", {
         name: data.get("name"), username: data.get("username"), phone: data.get("phone")
       });
       await loadDashboard();
@@ -126,13 +142,39 @@ async function loadDashboard() {
   try { data = await callFunction("customer-dashboard", null,"GET"); }
   catch (err) {
     if ((err.message || "").toLowerCase().includes("profile not found")) {
-      showAuth("signup", "Your email is verified. Complete customer profile setup using the account registration form, or contact Sip & Soul if you already have guest orders.");
+      const saved = session.user.user_metadata?.customer_profile;
+      if (saved?.name && saved?.username && saved?.phone) {
+        let profileCreated = false;
+        try {
+          await callFunction("claim-customer-account", saved);
+          profileCreated = true;
+          data = await callFunction("customer-dashboard", null, "GET");
+        } catch (claimError) {
+          if (profileCreated) {
+            root.innerHTML = `<section class="empty-card"><h1>Your profile is ready, but we couldn't load your account yet.</h1><p>${esc(claimError.message)}</p><button class="primary" id="retry">Try again</button> <button class="secondary" id="logout">Sign out</button></section>`;
+            root.querySelector("#retry").onclick = loadDashboard;
+            root.querySelector("#logout").onclick = async()=>{await supabase.auth.signOut();showAuth("login");};
+            return;
+          }
+          showAuth("claim", `${claimError.message || "We couldn't finish setting up your customer profile."} Your signup details are still available; edit them below if needed.`);
+          const form = root.querySelector("#auth-form");
+          if (form) {
+            form.elements.name.value = saved.name;
+            form.elements.username.value = saved.username;
+            form.elements.phone.value = saved.phone;
+          }
+          return;
+        }
+      } else {
+        showAuth("claim", "Your email is verified. Complete your customer profile to finish setting up your account.");
+        return;
+      }
+    } else {
+      root.innerHTML = `<section class="empty-card"><h1>We couldn't load your account</h1><p>${esc(err.message)}</p><button class="primary" id="retry">Try again</button> <button class="secondary" id="logout">Sign out</button></section>`;
+      root.querySelector("#retry").onclick = loadDashboard;
+      root.querySelector("#logout").onclick = async()=>{await supabase.auth.signOut();showAuth("login");};
       return;
     }
-    root.innerHTML = `<section class="empty-card"><h1>We couldn't load your account</h1><p>${esc(err.message)}</p><button class="primary" id="retry">Try again</button> <button class="secondary" id="logout">Sign out</button></section>`;
-    root.querySelector("#retry").onclick = loadDashboard;
-    root.querySelector("#logout").onclick = async()=>{await supabase.auth.signOut();showAuth("login");};
-    return;
   }
   profileCache = data;
   renderDashboard(data);

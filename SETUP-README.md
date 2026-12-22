@@ -26,7 +26,7 @@ If the project already exists, skip this step.
 2. Click **+ New query**.
 3. On your laptop, open `supabase\migrations`. Open the **first** file in Notepad, copy all of it, paste it, and click **Run**.
 4. Check you see **"Success. No rows returned"**.
-5. Repeat for the remaining migration files, **one at a time, in number order**.
+5. Repeat for the remaining migration files, **one at a time, in number order**, including the two `20261222...customer_accounts...` files. Those add the customer account tables, access policies and account-linking functions.
 6. To check, open **Table Editor**. You should see tables such as orders, products, customers, and staff_profiles.
 
 ## Step 3: Create your CRM login
@@ -104,7 +104,12 @@ How the files fit together:
 1. Do the same as 8B, using `supabase\functions\notify\index.ts`.
 2. Set **Function name** to `notify` and click **Deploy**.
 
-To check: **Edge Functions → Functions** should list exactly **place-order, order-invoice, notify**. If you see an extra function such as `common`, open it, go to **Settings**, and click **Delete function**.
+### 8D. `claim-customer-account` and `customer-dashboard`
+1. Deploy each function from its matching `supabase\functions\<function-name>\index.ts` file.
+2. Both import `../_shared/common.ts`. When using the dashboard editor, add `_shared/common.ts` as `common.ts` and change that import to `./common.ts`.
+3. Keep the function names exactly `claim-customer-account` and `customer-dashboard`.
+
+To check: **Edge Functions → Functions** should list `place-order`, `order-invoice`, `notify`, `claim-customer-account`, and `customer-dashboard`. Do not deploy `_shared/common.ts` as a function.
 
 ## Step 9: Turn off JWT verification for the public functions
 For each function, go to **Edge Functions → [function] → Settings → Enforce JWT verification**, set it as below, and click **Save**:
@@ -114,6 +119,8 @@ For each function, go to **Edge Functions → [function] → Settings → Enforc
 | `place-order` | **OFF** |
 | `order-invoice` | **OFF** |
 | `notify` | **ON** |
+| `claim-customer-account` | **ON** |
+| `customer-dashboard` | **ON** |
 
 ## Step 10: Set the login addresses
 1. Go to **Authentication → URL Configuration**.
@@ -121,6 +128,8 @@ For each function, go to **Edge Functions → [function] → Settings → Enforc
 3. Under **Redirect URLs**, click **Add URL** and add both:
    - `http://localhost:8000/*`
    - `https://thesipandsoul-crm.netlify.app/*`
+   - `https://thesipandsoul.netlify.app/account/index.html`
+   - `https://www.thesipandsoul.com/account/index.html` (if using the custom website domain)
 4. Click **Save**.
 
 ## Step 11: Re-upload the CRM with its final settings
@@ -160,6 +169,8 @@ Until this is set up, use the **WhatsApp button** on each order in the CRM.
 | "Module not found" in `common.ts` | `common.ts` contains the `index.ts` code; paste in the real `_shared\common.ts` |
 | "Network problem" / CORS / 503 | Test off the office network; turn JWT off (Step 9); check `ALLOWED_ORIGINS` (Step 7) |
 | Can't log in to CRM | Check Step 3 (staff_profiles) and Step 10 (URLs) |
+| Customer account stays on profile setup | Verify the email, sign in, then finish the separate customer profile form. Existing guest orders require staff verification before linking. |
+| Customer account says "Failed to fetch" | Deploy both account functions, allow the website account callback in Step 10, and check `ALLOWED_ORIGINS` contains the exact website origin. |
 | Invoice has no logo or fonts | `ASSET_BASE_URL` must be your live Netlify website address |
 | Changes not showing | Press Ctrl + Shift + R, or re-upload the folder to Netlify |
 

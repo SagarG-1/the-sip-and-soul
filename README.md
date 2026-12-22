@@ -5,12 +5,14 @@ One system: the customer website takes pickup and delivery orders, the CRM runs 
 ```
 sip-and-soul/
 ├─ website/          Customer site (index, menu, track, privacy, terms, 404). Static HTML, no build step.
-│  └─ assets/config.js      ← paste Supabase URL + anon key here
+│  ├─ assets/config.js      ← paste Supabase URL + anon key here
+│  └─ account/              Customer sign-in, profile claims and order dashboard
 ├─ crm/              Staff CRM (dashboard, orders, menu, customers, loyalty, invoices, reports, settings). Installable PWA.
 │  └─ config.js             ← paste the same URL + anon key here
 ├─ supabase/
-│  ├─ migrations/    001 schema · 002 business logic, RLS, storage · 003 menu + settings seed + staff link
-│  ├─ functions/     place-order · order-invoice · notify  (+ _shared: invoice PDF, WhatsApp/email sender)
+│  ├─ migrations/    001 schema · 002 business logic/RLS · 003 menu seed · 004 customer accounts · 005 account RPCs
+│  ├─ functions/     place-order · order-invoice · notify · claim-customer-account · customer-dashboard
+│  │                 (+ _shared: invoice PDF, WhatsApp/email sender and shared CORS)
 │  └─ config.toml
 ├─ .env.example      Edge Function secrets
 ├─ TESTING.md        Go live checklist
@@ -24,7 +26,7 @@ sip-and-soul/
 | Customer places order | Prices, stock, add ons, pincode and hours are re checked on the server. Customer is created or matched by mobile number. Order number + private tracking token created. | `place-order` → `create_order()` |
 | Instantly after | Invoice PDF generated and stored privately. Thank you message queued and sent. Confirmation screen shows order number, tracking link, invoice download and loyalty status. | `issueInvoice()`, `notify` |
 | Staff moves the order | CRM buttons or drag and drop on the board: Confirm → Preparing → Packed / Ready for pickup → Out for delivery → Delivered / Picked up. Invalid jumps are blocked. Every change is logged with who and when. | `set_order_status()` |
-| Each status change | Customer message queued (confirmed, preparing, ready or packed, out for delivery, delivered thank you, cancelled) and sent. Tracking page updates within 15 seconds. | `enqueue_order_notification()` |
+| Each status change | Customer message queued (confirmed, preparing, ready or packed, out for delivery, delivered thank you, cancelled) and sent. Tracking page updates within 15 seconds; signed-in customers see their own order dashboard. | `enqueue_order_notification()`, `customer-dashboard` |
 | Delivered / picked up | 1 loyalty stamp added (once only), reward created at 7, tracking link stops showing private details and shows the thank you page. | `award_order_stamp()` |
 | Cancelled | Stock restored, any applied reward returned, cancellation message sent. | `set_order_status()` |
 
@@ -58,7 +60,7 @@ sip-and-soul/
    on conflict (user_id) do nothing;
    ```
 3. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up". (Even if someone signs up, they see no data unless listed in `staff_profiles`.)
-4. **Authentication → URL Configuration**: Site URL `https://admin.thesipandsoul.com`; add it to Redirect URLs (used by *Forgot password*).
+4. **Authentication → URL Configuration**: keep the Site URL on your primary site and add the CRM and `/account/index.html` URLs to Redirect URLs (used by email confirmation and password reset).
 
 ### 4. Connect the website and CRM
 **Project Settings → API**: copy the **Project URL** and the **anon public** key into both:
@@ -74,7 +76,7 @@ supabase login
 supabase link --project-ref <your-project-ref>
 cp .env.example .env         # fill in ALLOWED_ORIGINS, ASSET_BASE_URL, CRON_SECRET (+ WhatsApp later)
 supabase secrets set --env-file .env
-supabase functions deploy place-order order-invoice notify
+supabase functions deploy place-order order-invoice notify claim-customer-account customer-dashboard
 ```
 The invoice uses the fonts and logo from `website/assets/`, so deploy the website (step 7) before the first order.
 
@@ -117,7 +119,7 @@ DNS: add the CNAME records your host gives you. Then set **CRM → Settings → 
 - **No framework rewrite.** The website stays plain HTML/CSS/JS; the CRM uses native ES modules + supabase-js from a CDN. No build step, cheap hosting, easy edits.
 - **The database is the single source of truth.** The menu, prices, availability and settings load live from `get_menu()`. If Supabase is unreachable the site falls back to the bundled menu and WhatsApp ordering, so you never lose a sale.
 - **The browser is never trusted with money.** `create_order()` recalculates everything, locks stock rows, snapshots item prices, and is idempotent (retries never create duplicates).
-- **Security:** Row Level Security on every table; customers and orders are readable only by staff; public access is limited to the menu and a sanitised tracking view by a 256 bit random token. Invoices live in a private bucket served by short lived signed links. Rate limits, a honeypot and optional Cloudflare Turnstile protect checkout. Status and payment changes can only happen through audited functions.
+- **Security:** Row Level Security on every table; staff can access CRM data and signed-in customers can read only their own explicitly linked account records. Public access is limited to the menu and a sanitised tracking view by a 256 bit random token. Invoices live in a private bucket served by short lived signed links. Rate limits, a honeypot and optional Cloudflare Turnstile protect checkout. Status and payment changes can only happen through audited functions.
 - **No external automation required.** Invoices, stamps, rewards and message queueing run inside Supabase. n8n can be added later by reading `notification_queue`.
 
 ## Security note

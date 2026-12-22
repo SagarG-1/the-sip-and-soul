@@ -5,3 +5,7 @@ verify_jwt = false
 verify_jwt = false
 [functions.notify]
 verify_jwt = false
+[functions.claim-customer-account]
+verify_jwt = true
+[functions.customer-dashboard]
+verify_jwt = true

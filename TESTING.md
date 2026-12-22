@@ -38,3 +38,9 @@ Run these on the deployed site with your phone and a laptop. Tick each one.
 ## Devices
 - [ ] Website at 390 px wide: no sideways scroll, checkout usable one handed.
 - [ ] CRM on an Android phone and an iPad: bottom tabs, full screen order view, install to home screen.
+
+## Customer account
+- [ ] Sign up with email confirmation enabled, follow the email link, sign in, and finish the profile without registering the same email twice.
+- [ ] Sign out and sign back in: the account dashboard shows only that account's orders and loyalty data.
+- [ ] A phone number already used for guest orders is not auto-linked; the user gets the staff-verification message.
+- [ ] Password reset returns to `/account/index.html` and lets the customer set a new password.
