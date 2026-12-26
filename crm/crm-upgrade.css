@@ -1,0 +1,113 @@
+/* =========================================================================
+   thé Sip & Soul CRM – layout & viewing upgrade
+   Loads AFTER crm.css. Keeps the original design; only improves sizing,
+   responsiveness, charts, buttons and the order panel.
+   ========================================================================= */
+
+/* ---------- 1. Use the full screen, fluid spacing ---------- */
+#view{max-width:none;padding:clamp(12px,1.6vw,28px)}
+.topbar{padding:10px clamp(12px,1.6vw,28px)}
+.page-head{margin-bottom:clamp(10px,1.2vw,18px)}
+.page-head .h3{font-size:clamp(22px,2vw,30px);line-height:1.2}
+.card{padding:clamp(12px,1.1vw,18px)}
+.card-h{margin-bottom:10px}
+.card-h .h6,.card-h h2{font-size:15px}
+
+/* ---------- 2. KPI cards: auto-fit, compact ---------- */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:clamp(8px,.9vw,14px)}
+.kpi{padding:12px 14px}
+.kpi-v{font-size:clamp(20px,1.6vw,26px);line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi-i{width:28px;height:28px;right:10px;top:10px}
+.kpi.warn{border-color:var(--tangerine);background:var(--tangerine-s)}
+
+/* status pipeline: wraps to fit any width */
+.pipeline{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.pipe{padding:10px 12px}.pipe b{font-size:20px;font-variant-numeric:tabular-nums}
+
+/* ---------- 3. Dashboard grid adapts to the screen ---------- */
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(10px,1vw,16px)}
+.span-2{grid-column:1/-1}
+@media(min-width:1500px){.grid-2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}}
+.grid-2>.card,.grid-2>section{min-width:0}
+
+/* ---------- 4. Charts: small, readable, never full-page ---------- */
+.chart-scroll{overflow-x:auto;max-height:280px}
+svg.chart,.chart{width:100%;height:clamp(150px,18vw,230px);max-height:230px;display:block}
+.chart .axis{font-size:11px}
+.legend{margin-top:6px;flex-wrap:wrap;gap:12px}
+.empty-chart{min-height:110px}
+/* donut / pie */
+.donut{width:clamp(110px,9vw,140px)}
+.donut-c b{font-size:16px}.donut-c span{font-size:10px}
+.donut-legend{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 14px;margin-top:10px}
+/* horizontal bars */
+.hbars{gap:7px}.hbars li{grid-template-columns:minmax(80px,42%) 1fr auto;font-size:13px}.hb-t{height:8px}
+/* busy hours: fixed height tiles instead of big squares */
+.hours{grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px}
+.hr{aspect-ratio:auto;height:38px;place-items:center;padding:0;font-size:10px}
+.hr span{background:rgba(255,255,255,.85)}
+/* loyalty distribution */
+.dist{height:clamp(110px,12vw,150px);grid-template-columns:repeat(auto-fit,minmax(22px,1fr))}
+.big-stamps span{width:clamp(30px,2.6vw,40px);height:clamp(30px,2.6vw,40px)}
+
+/* ---------- 5. Recent orders & lists: auto-adjusting rows ---------- */
+.rec{grid-template-columns:minmax(120px,1.1fr) minmax(90px,1fr) auto auto auto auto auto;gap:10px}
+@media(max-width:1100px){.rec{grid-template-columns:1fr auto auto}.rec>:nth-child(n+4){grid-column:auto}}
+@media(max-width:600px){.rec{grid-template-columns:1fr auto}}
+.health{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.mini-dl{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+
+/* ---------- 6. Buttons & links: clearer, larger tap targets ---------- */
+.btn{min-height:38px;padding:8px 16px;box-shadow:0 1px 2px rgba(16,40,32,.06)}
+.btn.sm{min-height:32px}.btn.xs{min-height:28px}
+.btn.primary:hover{box-shadow:0 6px 16px rgba(15,92,69,.25);transform:translateY(-1px)}
+.btn.ghost:hover{border-color:var(--emerald)}
+.btn.danger:hover{filter:brightness(.92)}
+.icon-btn{width:38px;height:38px}.icon-btn:hover{border-color:var(--emerald)}
+.link{text-underline-offset:3px}
+a.kpi:hover,button.kpi:hover,.pipe:hover,a.mini:hover{box-shadow:0 8px 22px rgba(16,40,32,.10)}
+.st-btn{min-height:36px}
+.seg-toggle button{min-height:32px}
+
+/* ---------- 7. Order list + detail panel: no right-edge cut-off ---------- */
+.main{overflow-x:clip}
+.orders-layout.has-detail{grid-template-columns:minmax(0,1fr) minmax(340px,440px)}
+.order-detail,.detail-in{min-width:0}
+.has-detail .order-detail{top:68px;max-height:calc(100vh - 84px);padding-right:2px;scrollbar-gutter:stable}
+.detail-in{padding:16px 18px;overflow-wrap:anywhere}
+.d-head{flex-wrap:wrap}
+.progress{flex-wrap:wrap;row-gap:8px}.progress li{min-width:54px}
+.d-actions .btn{flex:1 1 auto}
+.items li{grid-template-columns:32px minmax(0,1fr) auto}
+.board-mode .order-detail{width:min(460px,100vw);max-width:100vw;padding:12px;background:var(--ivory);overflow-y:auto}
+@media(max-width:1280px){
+  .orders-layout.has-detail{grid-template-columns:1fr}
+  .has-detail .order-detail{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(460px,100vw);max-height:none;z-index:60;padding:12px;background:var(--ivory);box-shadow:-24px 0 64px rgba(0,0,0,.18);border-radius:0;overflow-y:auto}
+}
+/* kanban board fits width, scrolls only when needed */
+.board{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+@media(max-width:900px){.board{grid-template-columns:repeat(6,minmax(240px,1fr))}}
+
+/* side panels & modals never wider than the screen */
+.side-panel{max-width:100vw}.panel-body{overflow-x:hidden;padding:clamp(14px,1.4vw,20px)}
+.modal{max-height:calc(100vh - 32px);overflow-y:auto}
+
+/* ---------- 8. Menu, customers, invoices tables ---------- */
+.menu-layout{grid-template-columns:minmax(200px,240px) minmax(0,1fr)}
+@media(max-width:900px){.menu-layout{grid-template-columns:1fr}}
+.prod{grid-template-columns:56px minmax(0,1fr) minmax(90px,110px) auto 38px}
+.tc-head,.tc-row{padding:10px 14px}
+.tc-head{background:var(--emerald-s);border-radius:12px;color:var(--emerald)}
+
+/* ---------- 9. Settings tabs & save bar ---------- */
+.tabs-s{top:62px}
+.save-bar{max-width:900px;margin-inline:auto}
+
+/* ---------- 10. Small screens ---------- */
+@media(max-width:640px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2{grid-template-columns:1fr}
+  .page-head{align-items:flex-start}
+  .btn-row{width:100%}.btn-row .btn{flex:1 1 auto}
+}

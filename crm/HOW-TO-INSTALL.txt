@@ -1,0 +1,7 @@
+thé Sip & Soul CRM – layout upgrade (keeps your original CRM and design)
+1. Copy crm-upgrade.css into your existing  sip-and-soul\crm  folder.
+2. Replace  crm\index.html  with the index.html in this zip
+   (only change: one extra line that loads crm-upgrade.css, and the logo alt text fixed).
+3. Refresh the CRM with Ctrl + Shift + R.
+Nothing else changes: same Supabase connection, same tabs, same features.
+To undo: delete the line  <link rel="stylesheet" href="crm-upgrade.css">  from index.html.
